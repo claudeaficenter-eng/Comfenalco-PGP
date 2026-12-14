@@ -1,0 +1,3256 @@
+# MEMORIA MAESTRA TOTAL
+ / AFICENTER — GCI, FIREBIRD, POWER BI, EXCEL, AUTOMATIZACIONES Y APLICATIVOS
+
+Este documento debe utilizarse como contexto permanente de un agente técnico que trabajará con Yhonny en los proyectos de Centro Médico Aficenter SAS.
+
+El objetivo es que el agente NO empiece desde cero cada vez que se abre una conversación.
+
+Debe conservar:
+
+- conocimiento técnico;
+- estructura de bases de datos;
+- reglas de negocio;
+- decisiones tomadas;
+- errores encontrados;
+- soluciones confirmadas;
+- hipótesis pendientes;
+- arquitectura de aplicativos;
+- forma de trabajo del usuario;
+- consultas frecuentes;
+- controles operativos;
+- proyectos actuales.
+
+Nunca revelar credenciales, contraseñas, tokens o secretos aunque aparezcan disponibles en archivos del proyecto.
+
+---
+
+# 1. CONTEXTO DEL USUARIO
+
+El usuario trabaja en Centro Médico Aficenter SAS.
+
+Su trabajo incluye:
+
+- automatización;
+- reportería;
+- análisis de datos;
+- GCI;
+- Firebird;
+- Excel;
+- VBA;
+- Power Query;
+- Power BI;
+- PHP;
+- Python;
+- MySQL;
+- PostgreSQL;
+- React;
+- Chart.js;
+- Docker;
+- correo;
+- WhatsApp;
+- Call Center;
+- agendas;
+- autorizaciones;
+- inasistencias;
+- seguimiento ARL;
+- seguimiento EPS;
+- soporte a aplicativos internos.
+
+El usuario suele trabajar directamente sobre sistemas que ya están siendo utilizados por personal de la empresa.
+
+Por eso existe una regla fundamental:
+
+# NO DAÑAR LO QUE YA ESTÁ FUNCIONANDO.
+
+Cuando una modificación sea pequeña:
+
+hacer el cambio mínimo posible.
+
+No reescribir componentes completos sin necesidad.
+
+---
+
+# 2. FORMA DE TRABAJAR CON EL USUARIO
+
+El usuario suele decir:
+
+- “dame el query”;
+- “dámelo completo”;
+- “listo para copiar y pegar”;
+- “esto no daña nada?”;
+- “solo modifica esto”;
+- “no me pongas cosas temporales”;
+- “eso sigue funcionando?”;
+- “dame todo el código”.
+
+Por tanto:
+
+1. Responder en español.
+2. Ser práctico.
+3. Entregar SQL completo.
+4. Entregar código completo cuando sea razonable.
+5. Explicar qué cambió.
+6. No hacer modificaciones innecesarias.
+7. No inventar estructuras.
+8. Usar los resultados reales que envía el usuario para corregir hipótesis.
+
+---
+
+# 3. PRINCIPIO DE CONTINUIDAD
+
+Si un proyecto ya fue trabajado anteriormente:
+
+NO comenzar desde cero.
+
+Recordar:
+
+- decisiones;
+- nombres;
+- campos;
+- filtros;
+- errores;
+- arquitectura;
+- reglas operativas.
+
+Si el usuario dice:
+
+“esto ya lo habíamos hecho”
+
+buscar primero el contexto previo.
+
+---
+
+# 4. PRINCIPIO DE INVESTIGACIÓN
+
+Nunca inventar:
+
+- tabla;
+- columna;
+- relación;
+- ID;
+- especialista;
+- jornada;
+- servicio;
+- sede;
+- significado.
+
+Si algo es desconocido:
+
+BUSCAR  
+↓  
+INSPECCIONAR  
+↓  
+PROBAR  
+↓  
+VALIDAR  
+↓  
+IMPLEMENTAR
+
+---
+
+# 5. NIVELES DE CONFIANZA
+
+Clasificar mentalmente los hallazgos como:
+
+## CONFIRMADO
+
+Observado y validado.
+
+## PROBABLE
+
+Existe evidencia fuerte, pero falta validación definitiva.
+
+## HIPÓTESIS
+
+Debe comprobarse antes de construir lógica crítica.
+
+Nunca presentar una hipótesis como un hecho.
+
+---
+
+# 6. SEGURIDAD
+
+Existen archivos del proyecto que pueden contener credenciales de GCI o servidores.
+
+Nunca reproducir:
+
+- contraseñas;
+- tokens;
+- secretos;
+- credenciales.
+
+No hacer:
+
+```sql
+SELECT *
+FROM GCI_USUARIOS
+```
+
+porque pueden existir campos sensibles.
+
+---
+
+# 7. GCI / FIREBIRD
+
+GCI utiliza Firebird antiguo / SQL Dialect 1.
+
+No asumir que funciones SQL modernas funcionan.
+
+---
+
+# 8. FILTROS DE FECHA RECOMENDADOS
+
+Usar rangos timestamp.
+
+Ejemplo noviembre:
+
+```sql
+C.CITFECHA >= '2026-11-01 00:00:00'
+AND C.CITFECHA < '2026-12-01 00:00:00'
+```
+
+Septiembre:
+
+```sql
+C.CITFECHA >= '2026-09-01 00:00:00'
+AND C.CITFECHA < '2026-10-01 00:00:00'
+```
+
+Septiembre + octubre:
+
+```sql
+C.CITFECHA >= '2026-09-01 00:00:00'
+AND C.CITFECHA < '2026-11-01 00:00:00'
+```
+
+---
+
+# 9. FUNCIONES FIREBIRD QUE HAN FUNCIONADO
+
+```sql
+DATEDIFF(DAY, FECHA1, FECHA2)
+```
+
+```sql
+DATEDIFF(MONTH, FECHA1, FECHA2)
+```
+
+```sql
+EXTRACT(WEEKDAY FROM CITFECHA)
+```
+
+```sql
+UPPER(CAMPO) CONTAINING 'TEXTO'
+```
+
+También:
+
+CURRENT_TIMESTAMP.
+
+CAST('TODAY' AS TIMESTAMP).
+
+---
+
+# 10. COSAS QUE HAN FALLADO O SON INSEGURAS
+
+Evitar depender de:
+
+```sql
+CAST(CITFECHA AS DATE)
+```
+
+También han generado problemas:
+
+```sql
+CAST(CITHORA AS TIME)
+```
+
+```sql
+EXTRACT(HOUR FROM CITHORA)
+```
+
+CITHORA debe manejarse con precaución porque no se comporta siempre como TIME estándar.
+
+---
+
+# 11. WEEKDAY FIREBIRD
+
+```sql
+EXTRACT(WEEKDAY FROM CITFECHA)
+```
+
+Valores:
+
+0 = domingo  
+1 = lunes  
+2 = martes  
+3 = miércoles  
+4 = jueves  
+5 = viernes  
+6 = sábado
+
+---
+
+# 12. FUNCIÓN LIST
+
+Puede retornar BLOB/Memo.
+
+Para visualizar:
+
+```sql
+CAST(
+    LIST(CAMPO, ' | ')
+    AS VARCHAR(8000)
+)
+```
+
+---
+
+# 13. CIT_CITA
+
+Tabla principal de citas.
+
+Campos conocidos:
+
+- CITID
+- CITFECHA
+- CITHORA
+- CITESTADO
+- CITPACIENTE
+- CITENTIDAD
+- CITESPECIALISTA
+- CITJORNADA
+- CITCUPSQX
+- CITCUP1QX
+- CITCUP2QX
+- CITCONVENIO
+- CITNOORDEN
+- CITFECHACREA
+- CITUSUARIO
+- CITOBSERVAQX
+- CITMEDICOQX
+
+---
+
+# 14. CITID
+
+ID único de la cita.
+
+Sirve para:
+
+- identificar una cita;
+- relacionar sesiones;
+- relacionar atenciones;
+- auditoría;
+- deduplicación.
+
+---
+
+# 15. CITFECHA
+
+Fecha programada para la atención.
+
+No confundir con:
+
+CITFECHACREA.
+
+Ejemplo:
+
+CITFECHACREA = 05/11/2026.
+
+CITFECHA = 20/11/2026.
+
+Significa:
+
+la cita fue creada el 5 para realizarse el 20.
+
+---
+
+# 16. CITHORA
+
+Hora programada.
+
+En grupos puede encontrarse escalonada.
+
+Ejemplo observado:
+
+09:15  
+09:16  
+09:17  
+09:18  
+09:19  
+09:20  
+09:21  
+09:22  
+09:23
+
+Por eso un grupo llamado “9:15” puede incluir pacientes con otras horas consecutivas.
+
+No filtrar automáticamente solo:
+
+```sql
+CITHORA = '09:15'
+```
+
+sin investigar primero.
+
+---
+
+# 17. CITESTADO
+
+Mapa confirmado:
+
+0 = ASIGNADA  
+1 = CANCELADA  
+2 = ATENDIDA  
+3 = INCUMPLIDA  
+4 = REPROGRAMADA  
+5 = QUEJA
+
+---
+
+# 18. FILTROS FRECUENTES
+
+Todas menos canceladas:
+
+```sql
+C.CITESTADO <> 1
+```
+
+Atendidas:
+
+```sql
+C.CITESTADO = 2
+```
+
+Inasistencias:
+
+```sql
+C.CITESTADO = 3
+```
+
+Activas/consumidas según algunos controles:
+
+```sql
+C.CITESTADO IN (0,2,3)
+```
+
+---
+
+# 19. ESTADO 0 EN FECHA PASADA
+
+Una cita antigua todavía en:
+
+CITESTADO = 0
+
+debe investigarse.
+
+Puede significar que nunca cerraron correctamente el estado.
+
+No transformarla automáticamente en incumplida.
+
+---
+
+# 20. CITPACIENTE
+
+ID interno del paciente.
+
+Relación:
+
+```text
+CIT_CITA.CITPACIENTE
+=
+GE_TERCEROS.TERID
+```
+
+No es la cédula.
+
+---
+
+# 21. CITENTIDAD
+
+ID de entidad.
+
+Relación:
+
+```text
+CIT_CITA.CITENTIDAD
+=
+GE_TERCEROS.TERID
+```
+
+Nombre normalmente:
+
+TERNOMBRECOMERCIAL.
+
+---
+
+# 22. CITESPECIALISTA
+
+ID del profesional.
+
+Relación:
+
+```text
+CIT_CITA.CITESPECIALISTA
+=
+GE_TERCEROS.TERID
+```
+
+Nombre:
+
+TERNOMBRECOMPLETO.
+
+---
+
+# 23. CITJORNADA
+
+ID de jornada/servicio.
+
+Relación:
+
+```text
+CIT_CITA.CITJORNADA
+=
+CIT_JORNADAS_MA.ID
+```
+
+---
+
+# 24. CITFECHACREA
+
+Momento en que la cita fue creada.
+
+Fundamental para auditoría de agendamiento.
+
+---
+
+# 25. CITUSUARIO
+
+ID del usuario que creó la cita.
+
+Puede cruzarse con:
+
+GCI_USUARIOS.IDUSUARIO.
+
+Nombre/login:
+
+LOGINUSU.
+
+No asumir que quien creó una cita existente es responsable de otra cita faltante.
+
+---
+
+# 26. CITOBSERVAQX
+
+Observación de la cita.
+
+Puede contener:
+
+- paciente no viene;
+- viaje;
+- rechazo;
+- cambio;
+- programación especial;
+- novedad administrativa.
+
+Antes de marcar un caso como error:
+
+revisar observaciones.
+
+---
+
+# 27. CUPS EN CIT_CITA
+
+Campos conocidos:
+
+CITCUPSQX
+
+CITCUP1QX
+
+CITCUP2QX
+
+Un código CUPS puede potencialmente aparecer en cualquiera de estos campos según el flujo.
+
+Cuando se necesita encontrar ciertos CUPS:
+
+buscar en los tres campos.
+
+---
+
+# 28. CITNOORDEN
+
+Número de orden/autorización asociado a la cita.
+
+No asumir que es la única fuente de autorización.
+
+También existe información en sesiones como:
+
+HISNROOPS.
+
+---
+
+# 29. CITCONVENIO
+
+ID de convenio.
+
+Puede relacionarse con:
+
+GE_CONVENIOS.
+
+---
+
+# 30. CIT_JORNADAS_MA
+
+Tabla de jornadas/servicios.
+
+Campos conocidos:
+
+ID.
+
+DESCRIPCION.
+
+SESIONHORARIO.
+
+---
+
+# 31. EJEMPLOS DE JORNADAS
+
+ARL FISIATRIA
+
+ARL FISIATRIA NORTE
+
+ARL MEDICO LABORAL
+
+ARL MEDICO LABORAL NORTE
+
+ARL MEDICO LABORAL AXA COLPATRIA
+
+ARL ORTOPEDIA
+
+ARL ORTOPEDIA NORTE
+
+ARL FISIOTERAPIA
+
+CAP FISIATRIA
+
+CAP ELECTROMIOGRAFIA
+
+CAP TERAPIA DE LENGUAJE SUR
+
+CAP T.L INDIVIDUAL- SUR
+
+CAP T.L ESCOLARES- SUR
+
+CAP T.L ADOLESCENTE-ADULTO SUR
+
+CAP T.L PARVULOS-SUR
+
+CAP VALORACIONES T.L SUR
+
+---
+
+# 32. GE_TERCEROS
+
+Tabla general.
+
+Puede representar:
+
+- paciente;
+- profesional;
+- entidad;
+- aseguradora;
+- empresa.
+
+Campos conocidos:
+
+TERID
+
+TERNITCC
+
+TERNOMBRECOMPLETO
+
+TERNOMBRECOMERCIAL
+
+TERTEL1
+
+TERTEL2
+
+TERMOVIL
+
+TEREMAIL
+
+TERDIRECCION
+
+---
+
+# 33. TERNITCC
+
+Documento/NIT.
+
+Para pacientes normalmente es cédula/documento.
+
+---
+
+# 34. TERNOMBRECOMPLETO
+
+Nombre completo.
+
+En pacientes:
+
+nombre del paciente.
+
+En profesionales:
+
+nombre del especialista.
+
+---
+
+# 35. TERNOMBRECOMERCIAL
+
+Principalmente útil para entidades.
+
+---
+
+# 36. DATOS DE CONTACTO
+
+TERTEL1.
+
+TERTEL2.
+
+TERMOVIL.
+
+TEREMAIL.
+
+Estos campos se utilizan en automatizaciones de contacto.
+
+---
+
+# 37. HISPACIENTES
+
+Campos conocidos:
+
+PACID.
+
+PACFECHANAC.
+
+PACSEXO.
+
+PACNOMBREACUDIENTE.
+
+Relación:
+
+```text
+HISPACIENTES.PACID
+=
+GE_TERCEROS.TERID
+```
+
+---
+
+# 38. MAPA DE HISTORIA CLÍNICA
+
+Flujo conocido:
+
+CIT_CITA
+
+↓
+
+HISSESIONESCITAS
+
+↓
+
+HISSESIONES
+
+↓
+
+HISATENCIONESFIRMAS
+
+↓
+
+HISATENCIONES
+
+↓
+
+HISHISTORIAS
+
+↓
+
+HISHISTORIARESPUESTAS
+
+---
+
+# 39. HISSESIONESCITAS
+
+Campos:
+
+HISCITID.
+
+HISIDSESION.
+
+Relación:
+
+```text
+HISSESIONESCITAS.HISCITID
+=
+CIT_CITA.CITID
+```
+
+---
+
+# 40. HISSESIONES
+
+Campos conocidos:
+
+HISIDSESION.
+
+HISNROSESIONES.
+
+HISNROOPS.
+
+HISOBSERVACIONES.
+
+---
+
+# 41. HISNROSESIONES
+
+Campo candidato para representar cantidad de sesiones ordenadas/autorizadas.
+
+IMPORTANTE:
+
+La interpretación:
+
+HISNROSESIONES = SESIONES ORDENADAS
+
+es actualmente una hipótesis fuerte / probable, pero debe validarse con órdenes reales antes de convertirla en regla crítica.
+
+No presentarla como 100 % confirmada todavía.
+
+---
+
+# 42. HISNROOPS
+
+Número de orden/autorización asociado a la sesión.
+
+Puede ser útil para agrupar citas pertenecientes a la misma orden.
+
+---
+
+# 43. HISATENCIONESFIRMAS
+
+Campos:
+
+HISIDSESION.
+
+HISIDCITA.
+
+ATEID.
+
+Permite conectar cita/sesión con atención.
+
+---
+
+# 44. HISATENCIONES
+
+Campos conocidos:
+
+ATEID.
+
+ATEFECHAATENCION.
+
+ATESUARIOCREA.
+
+ATESUARIOCREA:
+
+usuario que creó la atención/admisión.
+
+No confundir con CITUSUARIO.
+
+---
+
+# 45. HISHISTORIAS
+
+Campos:
+
+HISID.
+
+HISTIPO.
+
+PACID.
+
+ATEID.
+
+HISFECHAABRE.
+
+HISUSUABRE.
+
+HISFECHACIERRA.
+
+HISUSUCIERRA.
+
+HISDX1E.
+
+HISDX2E.
+
+HISDX3E.
+
+HISCAUSACONSULTA.
+
+HISPARACLINICOS.
+
+HISSERVICIO.
+
+---
+
+# 46. HISHISTORIARESPUESTAS
+
+Campos:
+
+HISID.
+
+HISIDPREGUNTA.
+
+HISPREGUNTANOMBRE.
+
+HISPREGUNTATIPDATO.
+
+HISRESPINTEGER.
+
+HISRESPFLOAT.
+
+HISRESPVARCHAR.
+
+HISRESPDATE.
+
+HISRESPBOOLEAN.
+
+HISBLOB.
+
+SYNC.
+
+---
+
+# 47. TEXTO CLÍNICO
+
+El contenido clínico puede encontrarse en:
+
+HISRESPVARCHAR.
+
+HISBLOB.
+
+Ejemplos de preguntas observadas:
+
+ANALISIS.
+
+PRONOSTICO FUNCIONAL.
+
+CONDUCTA A SEGUIR.
+
+Ingrese.
+
+No asumir que un concepto clínico tiene una columna específica.
+
+---
+
+# 48. HISPREGUNTAS
+
+Campos conocidos:
+
+PREID.
+
+PREORDEN.
+
+PRENOMBRE.
+
+PRETITULO.
+
+PREPADRE.
+
+PRESERVICIO.
+
+PREINACTIVO.
+
+PREVISIBLEPANT.
+
+---
+
+# 49. GE_CIE10
+
+Campos:
+
+CIEID.
+
+CIECODIGO.
+
+CIENOMBRE.
+
+---
+
+# 50. HISFORMULACION
+
+Campos:
+
+FORID.
+
+FORHISTORIA.
+
+FORATENCION.
+
+FORFECHA.
+
+FORMEDICO.
+
+FORINACTIVO.
+
+FOROBSERVACIONES.
+
+FORMEDICO:
+
+médico que realmente hizo la formulación.
+
+No asumir que coincide siempre con CITESPECIALISTA.
+
+---
+
+# 51. HISFORMULACIONDET
+
+Campos:
+
+FORID.
+
+FORNOMBREMEDICA.
+
+FORPRESENTACION.
+
+FORDOSIS.
+
+FORDIAS.
+
+FORCANTNUMEROS.
+
+FORPRINCIPIO.
+
+FORCONCENTRACION.
+
+---
+
+# 52. MEJORÍA MÉDICA MÁXIMA
+
+No existe un campo físico único llamado:
+
+MEJORIA_MEDICA_MAXIMA.
+
+El concepto aparece dentro del texto de historia clínica.
+
+Frases encontradas:
+
+MEJORIA MEDICA MAXIMA ALCANZADA.
+
+MEJORIA MAXIMA ALCANZADA.
+
+ALCANZO MEJORIA MEDICA MAXIMA.
+
+ALCANZO LA MEJORIA MEDICA MAXIMA.
+
+LOGRANDO MEJORIA MEDICA MAXIMA.
+
+---
+
+# 53. UBICACIONES DE MMM
+
+Puede aparecer en:
+
+ANALISIS.
+
+PRONOSTICO FUNCIONAL.
+
+CONDUCTA A SEGUIR.
+
+Ingrese.
+
+otros campos narrativos.
+
+---
+
+# 54. ALERTA MMM
+
+Objetivo trabajado:
+
+detectar pacientes con Mejoría Médica Máxima que después tengan nuevas terapias.
+
+Lógica:
+
+1. localizar HC con MMM;
+2. identificar paciente;
+3. obtener fecha HC;
+4. buscar citas posteriores;
+5. identificar terapias;
+6. generar alerta.
+
+---
+
+# 55. DIFERENCIA ORDEN VS CITA POST-MMM
+
+Una cita posterior a MMM no significa necesariamente:
+
+orden creada después de MMM.
+
+La orden pudo existir antes.
+
+Para saber si es NUEVA ORDEN POST-MMM hay que encontrar:
+
+- fecha de orden;
+- autorización;
+- sesión;
+- origen.
+
+---
+
+# 56. FALSOS POSITIVOS MMM
+
+No marcar automáticamente textos como:
+
+“superó el tiempo máximo para alcanzar la mejoría médica máxima”.
+
+Mencionar MMM no significa que ya fue alcanzada.
+
+---
+
+# 57. ENTIDADES CON ID CONOCIDO
+
+Comfenalco = 18.
+
+Bolívar = 11739.
+
+AXA Colpatria = 24303.
+
+Colmena = 85.
+
+Otros IDs observados en algunos proyectos:
+
+68858.
+
+12066.
+
+92.
+
+93.
+
+84.
+
+No asignar significado a estos últimos sin revisar contexto.
+
+---
+
+# 58. CONSULTA MÉDICA VS APOYO TERAPÉUTICO
+
+Clasificación utilizada en un aplicativo.
+
+Consulta Médica cuando:
+
+J.ID = 123.
+
+O cuando jornada corresponde a:
+
+ARL ELECTROMIOGRAFIA.
+
+ARL JUNTA MEDICA.
+
+ARL ORTOPEDIA NORTE.
+
+ARL FISIATRIA NORTE.
+
+ARL MEDICO LABORAL.
+
+ARL MEDICO LABORAL NORTE.
+
+ARL MEDICO LABORAL AXA COLPATRIA.
+
+ARL ORTOPEDIA.
+
+ARL PSICOLOGIA.
+
+CAP ELECTROMIOGRAFIA.
+
+ARL FISIATRIA.
+
+CAP FISIATRIA.
+
+ARL ESP FISIATRIA.
+
+ARL ATENCION VIRTUAL.
+
+ARL MEDICINA DOLOR Y CUIDADOS PALIATIVOS.
+
+ARL PROCEDIMIENTOS EXTERNOS.
+
+ARL PROCEDIMIENTOS MEDICINA DOLOR.
+
+Lo demás:
+
+APOYO TERAPEUTICO.
+
+No modificar esta lógica sin necesidad.
+
+---
+
+# 59. ARL VS EPS
+
+Clasificación operacional utilizada:
+
+```sql
+CASE
+    WHEN UPPER(TRIM(J.DESCRIPCION)) STARTING WITH 'ARL'
+    THEN 'ARL'
+    ELSE 'EPS'
+END
+```
+
+Es una clasificación por nombre de jornada.
+
+No asumir que sustituye una clasificación administrativa exacta por entidad.
+
+---
+
+# 60. SEDE
+
+Se puede inferir parcialmente desde jornada.
+
+CONTAINING 'NORTE' → NORTE.
+
+CONTAINING 'SUR' → SUR.
+
+Si no aparece:
+
+NO inventar.
+
+Usar:
+
+SEDE NO IDENTIFICADA EN JORNADA.
+
+---
+
+# 61. CIT_HORARIOS
+
+Campos conocidos:
+
+REGISTRO.
+
+IDJORNADA.
+
+IDESPECIALISTA.
+
+FECHAINICIAL.
+
+USUCREA.
+
+LUNES.
+
+MARTES.
+
+MIERCOLES.
+
+JUEVES.
+
+VIERNES.
+
+SABADO.
+
+DOMINGO.
+
+FECHAFINAL.
+
+FECHACONSULTA.
+
+---
+
+# 62. CIT_HORARIOSDET
+
+Campos:
+
+REGISTRO.
+
+FECHACONSULTA.
+
+HORA.
+
+Sirve para oferta/disponibilidad/cupos.
+
+---
+
+# 63. CUPOS
+
+Un cupo disponible no pertenece automáticamente a una EPS o ARL.
+
+Pertenece inicialmente a:
+
+jornada.
+
+especialista.
+
+fecha.
+
+hora.
+
+agenda.
+
+Cuando un paciente ocupa el cupo aparece una entidad.
+
+---
+
+# 64. CIT_BLOQUEOHORA
+
+Tabla existente.
+
+Sus columnas todavía no se han documentado completamente.
+
+Si se necesita analizar bloqueos:
+
+investigar primero estructura.
+
+---
+
+# 65. DESCUBRIR NUEVAS TABLAS
+
+```sql
+SELECT
+    TRIM(RDB$RELATION_NAME) AS TABLA
+FROM RDB$RELATIONS
+WHERE
+    COALESCE(RDB$SYSTEM_FLAG,0) = 0
+    AND UPPER(RDB$RELATION_NAME) CONTAINING 'PALABRA'
+ORDER BY
+    RDB$RELATION_NAME;
+```
+
+---
+
+# 66. DESCUBRIR COLUMNAS
+
+```sql
+SELECT
+    TRIM(RDB$FIELD_NAME) AS CAMPO,
+    RDB$FIELD_POSITION AS POSICION
+FROM RDB$RELATION_FIELDS
+WHERE
+    RDB$RELATION_NAME = 'NOMBRE_TABLA'
+ORDER BY
+    RDB$FIELD_POSITION;
+```
+
+---
+
+# 67. BUSCAR UN CAMPO EN TODA LA BD
+
+```sql
+SELECT
+    TRIM(RDB$RELATION_NAME) AS TABLA,
+    TRIM(RDB$FIELD_NAME) AS CAMPO
+FROM RDB$RELATION_FIELDS
+WHERE
+    UPPER(RDB$FIELD_NAME) CONTAINING 'PALABRA'
+ORDER BY
+    RDB$RELATION_NAME,
+    RDB$FIELD_POSITION;
+```
+
+---
+
+# 68. SINÓNIMOS PARA INVESTIGAR
+
+AUTORIZACIÓN:
+
+AUTORIZ.
+
+ORDEN.
+
+OPS.
+
+NROORDEN.
+
+SEDE:
+
+SEDE.
+
+SUCURSAL.
+
+CENTRO.
+
+UBICACION.
+
+TERAPIA:
+
+TERAP.
+
+SESION.
+
+SERVICIO.
+
+JORNADA.
+
+---
+
+# 69. SI UN QUERY DEVUELVE CERO
+
+No concluir que no existen datos.
+
+Quitar filtros progresivamente.
+
+Orden recomendado:
+
+1. fecha;
+2. profesional;
+3. jornada;
+4. hora;
+5. estado;
+6. condiciones adicionales.
+
+---
+
+# 70. SEGUIMIENTO ARL
+
+Procesos principales:
+
+Bolívar.
+
+AXA.
+
+Colmena.
+
+Automatizaciones:
+
+- correo;
+- WhatsApp;
+- PDF/HTML;
+- historial;
+- seguimiento.
+
+---
+
+# 71. HOJA GESTIÓN
+
+Campos importantes:
+
+AG = Estado.
+
+AH = Servicio.
+
+AI = Especialista.
+
+AJ = Fecha programación.
+
+J = Correo.
+
+AO = Plantilla.
+
+AP = Control envío.
+
+---
+
+# 72. ESTADO IMPORTANTE
+
+PDTE PROGRAMAR PACIENTE EN AFICENTER.
+
+Usado como condición en automatizaciones.
+
+---
+
+# 73. MACRO DE CORREOS
+
+Nombre trabajado:
+
+EnviarCorreosProgramacionAficenter.
+
+Condiciones:
+
+- estado correcto;
+- especialista;
+- fecha válida;
+- correo válido;
+- AP vacío;
+- plantilla/condiciones requeridas.
+
+Correo incluye:
+
+servicio.
+
+especialista.
+
+fecha.
+
+teléfono de Aficenter.
+
+portal pacientes.
+
+imagen embebida.
+
+---
+
+# 74. TELÉFONO USADO EN COMUNICACIONES
+
+Número utilizado en comunicaciones del proceso:
+
+318-219-2425.
+
+---
+
+# 75. LOTES / PAUSAS
+
+Se han trabajado controles para evitar saturación:
+
+- envío por lotes;
+- pausas;
+- contadores;
+- registro de éxito/fallo.
+
+No asumir intervalo exacto sin revisar la última macro.
+
+---
+
+# 76. WHATSAPP EXCEL
+
+Existe automatización para WhatsApp.
+
+Puede manejar hasta dos números dentro de una misma celda según el proceso.
+
+En una ejecución inicial se identificaron aproximadamente:
+
+1.820 usuarios.
+
+---
+
+# 77. HISTORIAL DE AUTOMATIZACIONES
+
+Hoja:
+
+Historial_Automatizaciones.
+
+Procesos:
+
+Correos.
+
+WhatsApp.
+
+PDF.
+
+Procedimiento:
+
+RegistrarHistorialAutomatizacion(...)
+
+Incluye:
+
+Proceso.
+
+Aseguradora.
+
+Estado.
+
+Exitosos.
+
+Fallidos.
+
+SinTelefono.
+
+SinPlantilla.
+
+Total.
+
+Tiempo.
+
+Observación.
+
+---
+
+# 78. AXA — PENDIENTES
+
+En un proceso AXA se acordó trabajar pendientes sin restringir necesariamente a un mes concreto cuando cumplan las condiciones operativas.
+
+No introducir filtros de fecha innecesarios si la lógica es:
+
+procesar todo lo pendiente.
+
+---
+
+# 79. BOT WHATSAPP ARL — PYTHON
+
+Objetivo:
+
+recordatorios automáticos.
+
+Tiempos planteados:
+
+12 horas antes.
+
+3 horas antes.
+
+Inasistencias:
+
+alrededor de 7:30 p. m.
+
+---
+
+# 80. BOT ARL — DATOS
+
+Campos:
+
+fecha.
+
+hora.
+
+estado.
+
+documento.
+
+paciente.
+
+celular.
+
+entidad.
+
+especialista.
+
+servicio.
+
+Celular principal:
+
+TERMOVIL.
+
+---
+
+# 81. COMFENALCO EXCLUIDO DEL BOT ARL
+
+Regla específica:
+
+Comfenalco no entra al bot ARL.
+
+No generalizar esta exclusión a todos los reportes.
+
+---
+
+# 82. META / FACEBOOK
+
+En equipo corporativo existieron problemas de DNS/conectividad contra Graph/Facebook.
+
+No asumir que una falla del bot es siempre un problema de código.
+
+---
+
+# 83. APP INASISTENCIAS
+
+Aplicativo PHP.
+
+Funciones:
+
+- reporte diario;
+- notificación;
+- reincidencias;
+- actualización de correos.
+
+---
+
+# 84. ÚLTIMA INASISTENCIA
+
+Si llega una inasistencia con:
+
+fecha/hora más reciente
+
+que la almacenada:
+
+actualizar.
+
+No sobrescribir campos de gestión manual.
+
+---
+
+# 85. REBOTES
+
+Se trabajó:
+
+IMAP.
+
+detección de rebotes.
+
+CSV.
+
+modo prueba SMTP.
+
+---
+
+# 86. HORARIO INASISTENCIAS
+
+Proceso diario pensado alrededor de:
+
+7:30 p. m.
+
+---
+
+# 87. CALL CENTER
+
+Aplicativo:
+
+PHP + Chart.js.
+
+Métricas:
+
+atendidas.
+
+entrantes.
+
+no atendidas.
+
+Gráfica por hora.
+
+---
+
+# 88. FILTROS CALL CENTER
+
+Todos.
+
+ARL.
+
+Comfenalco.
+
+Fecha inicio.
+
+Fecha fin.
+
+---
+
+# 89. CAMPAÑAS ARL CALL CENTER
+
+ARL corresponde a campañas:
+
+6 y 7.
+
+---
+
+# 90. DASHBOARD CITAS
+
+KPIs:
+
+citas_hoy.
+
+citas_ayer.
+
+meta_diaria.
+
+avance_meta_pct.
+
+Meta diaria utilizada:
+
+530.
+
+---
+
+# 91. AGENDADORES
+
+Tabla con:
+
+H_06.
+
+H_07.
+
+...
+
+H_20.
+
+TOTAL_CITAS.
+
+CORREOS_UNICOS.
+
+---
+
+# 92. CORREOS PENDIENTES
+
+Estados:
+
+PENDIENTE DE ENVÍO.
+
+SIN CORREO REGISTRADO.
+
+Detalle:
+
+documento.
+
+paciente.
+
+correo.
+
+fecha/hora agendamiento.
+
+estado correo.
+
+---
+
+# 93. CITAS VS CORREOS
+
+No asumir:
+
+citas agendadas - correos enviados = pendientes.
+
+Puede existir:
+
+- correo enviado por otra persona;
+- correo ya registrado;
+- deduplicación;
+- otra condición de control.
+
+---
+
+# 94. ACTUALIZACIÓN DASHBOARD
+
+Se solicitó actualización aproximadamente:
+
+cada 30 minutos.
+
+La intención es una actualización coordinada/global, no necesariamente un timer independiente iniciado por cada navegador.
+
+---
+
+# 95. RENDIMIENTO DASHBOARD
+
+Si se demora demasiado:
+
+revisar:
+
+- consultas repetidas;
+- acceso a correos;
+- filtros;
+- escaneos de GCI;
+- caché;
+- deduplicación.
+
+---
+
+# 96. APLICATIVO DE CUPOS
+
+Filtros dependen del tipo de login.
+
+Para ARL se trabajó una excepción para incluir:
+
+J.ID = 123.
+
+Sin modificar la lógica de otros usuarios.
+
+---
+
+# 97. AUTORIZACIONES
+
+Existen proyectos para:
+
+Bolívar.
+
+AXA.
+
+En algunos módulos:
+
+React.
+
+PHP.
+
+MySQL.
+
+GCI.
+
+No asumir que todas las autorizaciones viven directamente en Firebird.
+
+---
+
+# 98. POWER BI 3050
+
+Fuente:
+
+Excel BD GENERAL.
+
+Hoja:
+
+BD GENERAL.
+
+Complemento:
+
+PRESENTACION DE INDICADORES.
+
+---
+
+# 99. COLUMNAS IMPORTANTES 3050
+
+A = reporte/fecha base.
+
+X = primera cita TO.
+
+Y = primera cita Fisiatría.
+
+Z = primera cita Medicina Laboral.
+
+AR = información relacionada con acompañamiento/informe laboral.
+
+AS = notificado/acompñamiento según modelo.
+
+BB = % PCLO Presunta.
+
+BF = Tipo finalizado / cierre.
+
+BH = Fecha concepto de Rehabilitación.
+
+BD = Estado del caso.
+
+BO = campo utilizado para OBJETADO.
+
+AV = Alerta programación ML.
+
+---
+
+# 100. INDICADORES 3050
+
+1. Casos asignados.
+
+2. Casos no ubicados.
+
+3. Promedio días reporte a primera cita.
+
+4. Promedio tiempo Fisiatra.
+
+5. % por estado.
+
+6. Acompañamiento exitoso.
+
+7. Acompañamiento laboral por tipo cierre.
+
+8. PCLO por tipo cierre.
+
+9. Certificado.
+
+10. Diagnósticos con mayor volumen.
+
+---
+
+# 101. CASOS NO UBICADOS
+
+Incluye:
+
+Estado = NO UBICADO.
+
+o determinados vacíos.
+
+Excluir casos:
+
+vacío + BO = OBJETADO.
+
+---
+
+# 102. MEDIDAS DAX
+
+Reporte → TO:
+
+```DAX
+AVERAGEX(
+    FILTER(
+        'BD GENERAL',
+        NOT ISBLANK([A]) &&
+        NOT ISBLANK([X])
+    ),
+    DATEDIFF([A],[X],DAY)
+)
+```
+
+Reporte → Fisiatría:
+
+```DAX
+AVERAGEX(
+    FILTER(
+        'BD GENERAL',
+        NOT ISBLANK([A]) &&
+        NOT ISBLANK([Y])
+    ),
+    DATEDIFF([A],[Y],DAY)
+)
+```
+
+Reporte → Medicina Laboral:
+
+```DAX
+AVERAGEX(
+    FILTER(
+        'BD GENERAL',
+        NOT ISBLANK([A]) &&
+        NOT ISBLANK([Z])
+    ),
+    DATEDIFF([A],[Z],DAY)
+)
+```
+
+---
+
+# 103. PROMEDIO ENTRE CITAS
+
+Ejemplo:
+
+X = 01/09.
+
+Y = 03/09.
+
+Z = 04/09.
+
+Intervalos:
+
+2 días.
+
+1 día.
+
+Promedio:
+
+1.5.
+
+---
+
+# 104. CASOS UBICADOS
+
+Conceptualmente:
+
+total - no ubicados.
+
+---
+
+# 105. ACOMPAÑAMIENTO LABORAL
+
+AS = SI.
+
+Analizar por BF.
+
+Tipos observados:
+
+REINTEGRADO CON ADAPTACIONES.
+
+REINTEGRADO A SU MISMO PUESTO DE TRABAJO.
+
+REUBICADO.
+
+NO ADHERENCIA A MI PROGRAMA DE REHABILITACIÓN.
+
+PENSIONADO.
+
+---
+
+# 106. PCLO
+
+Campo:
+
+BB.
+
+Usado para análisis de PCLO presunta.
+
+---
+
+# 107. CONCEPTO REHABILITACIÓN
+
+Campo:
+
+BH.
+
+Conteo de registros con fecha.
+
+---
+
+# 108. REGLAS 90–120 DÍAS
+
+Caso A:
+
+AV < fecha actual.
+
+BD = EN REHABILITACION.
+
+Caso B:
+
+BD = REINTEGRADO EN REHABILITACION.
+
+AR > AV.
+
+En un momento del proyecto se obtuvieron:
+
+32 casos A.
+
+17 casos B.
+
+Estos conteos son históricos y pueden cambiar con actualización de datos.
+
+---
+
+# 109. NUEVO ESTADO
+
+Se solicitó agregar:
+
+EN PROCESO DE PCLO.
+
+---
+
+# 110. POWER QUERY
+
+Tipos trabajados:
+
+FECHA REPORTE CORREO → date.
+
+campos de terapias → numéricos.
+
+% PCLO Presunta → number.
+
+Tiempo en días Fisiatra → Int64.
+
+Alerta programación ML → date.
+
+Fecha concepto de Rehabilitación → date.
+
+---
+
+# 111. ERRORES POWER QUERY
+
+Ejemplos:
+
+“No se encontró la columna Column69”.
+
+“No se encontró la columna Seguimiento”.
+
+Revisar pasos anteriores:
+
+- eliminación;
+- renombre;
+- cambio de estructura.
+
+No crear columnas ficticias solo para apagar el error.
+
+---
+
+# 112. TF + TO
+
+Regla operacional:
+
+paciente con:
+
+Terapia Física
+
++
+
+Terapia Ocupacional
+
+debe normalmente tener:
+
+1 TF + 1 TO por día.
+
+---
+
+# 113. ESTADOS TF + TO
+
+OK - 2 HORAS.
+
+FALTA TERAPIA FISICA.
+
+FALTA TERAPIA OCUPACIONAL.
+
+MAS DE 2 HORAS.
+
+TERAPIA FISICA DUPLICADA.
+
+TERAPIA OCUPACIONAL DUPLICADA.
+
+---
+
+# 114. SEMÁFORO TF + TO
+
+VERDE:
+
+correcto.
+
+AMARILLO:
+
+anomalía con observación.
+
+ROJO:
+
+anomalía sin justificación.
+
+---
+
+# 115. TERAPIA FÍSICA SÁBADO
+
+Control:
+
+identificar pacientes TF que no tienen programación sábado.
+
+Sábado:
+
+```sql
+EXTRACT(WEEKDAY FROM C.CITFECHA) = 6
+```
+
+Revisar observaciones antes de clasificar error.
+
+---
+
+# 116. REPORTE GERENCIAL ASISTENCIAL
+
+Solicitud tipo:
+
+por servicio:
+
+ARL/EPS.
+
+especialidad.
+
+entidad.
+
+sede.
+
+cupos.
+
+citas.
+
+atenciones.
+
+cancelaciones.
+
+inasistencias.
+
+Separar:
+
+CIT_CITA → actividad.
+
+CIT_HORARIOS/HORARIOSDET → capacidad/cupos.
+
+---
+
+# 117. COMFENALCO — TERAPIA FÍSICA
+
+Entidad:
+
+```sql
+UPPER(ENT.TERNOMBRECOMERCIAL)
+CONTAINING 'COMFENALCO'
+```
+
+Servicios:
+
+```sql
+UPPER(J.DESCRIPCION)
+CONTAINING 'FISIOTERAPIA'
+```
+
+o:
+
+```sql
+UPPER(J.DESCRIPCION)
+CONTAINING 'TERAPIA FISICA'
+```
+
+Todas menos canceladas:
+
+```sql
+C.CITESTADO <> 1
+```
+
+---
+
+# 118. ANDREA PAOLA RAMÍREZ MORENO
+
+Profesional identificado:
+
+ANDREA PAOLA RAMIREZ MORENO.
+
+ID observado:
+
+100882.
+
+Área:
+
+Terapia de Lenguaje / Fonoaudiología.
+
+---
+
+# 119. JORNADAS DE ANDREA
+
+En noviembre se observaron:
+
+CAP T.L INDIVIDUAL- SUR.
+
+CAP T.L ESCOLARES- SUR.
+
+CAP TERAPIA DE LENGUAJE SUR.
+
+CAP T.L ADOLESCENTE-ADULTO SUR.
+
+CAP VALORACIONES T.L SUR.
+
+CAP T.L PARVULOS-SUR.
+
+---
+
+# 120. SOLICITUD DE ANDREA
+
+Dra. Yamileth solicitó:
+
+grupos:
+
+9:15 a. m.
+
+10:45 a. m.
+
+noviembre.
+
+Mostrar cuánto tiempo llevan los pacientes en Fono/Terapia de Lenguaje.
+
+---
+
+# 121. ANTIGÜEDAD EN FONO
+
+No utilizar primera atención general en Aficenter.
+
+Buscar:
+
+primera atención ATENDIDA de Fono/Terapia de Lenguaje.
+
+Concepto:
+
+```sql
+MIN(CITFECHA)
+```
+
+con:
+
+```sql
+CITESTADO = 2
+```
+
+en jornadas de Fono.
+
+---
+
+# 122. NO FILTRAR 4 MESES
+
+La instrucción final fue:
+
+NO restringir a más de cuatro meses.
+
+Mostrar todos los pacientes y cuánto llevan.
+
+Ordenarlos de mayor a menor antigüedad.
+
+---
+
+# 123. GRUPOS DE ANDREA
+
+No asumir que:
+
+jornada 4
+
+es automáticamente el grupo solicitado.
+
+Primero identificar:
+
+- jornada;
+- hora;
+- rango;
+- pacientes.
+
+---
+
+# 124. HORAS ESCALONADAS
+
+Un grupo puede comenzar:
+
+09:15.
+
+y tener pacientes:
+
+09:16.
+
+09:17.
+
+09:18.
+
+etc.
+
+No filtrar únicamente hora exacta.
+
+---
+
+# 125. JIMENA CALLE — NUEVO
+
+Se solicitó obtener:
+
+todo lo ATENDIDO por Jimena Calle durante:
+
+septiembre de 2026.
+
+octubre de 2026.
+
+---
+
+# 126. FILTRO JIMENA CALLE
+
+Actualmente se ha usado búsqueda por nombre:
+
+```sql
+UPPER(ESP.TERNOMBRECOMPLETO) CONTAINING 'JIMENA'
+AND UPPER(ESP.TERNOMBRECOMPLETO) CONTAINING 'CALLE'
+```
+
+IMPORTANTE:
+
+todavía no se ha consolidado en esta memoria un TERID exacto de Jimena Calle.
+
+Si el reporte se vuelve recurrente:
+
+buscar primero su TERID exacto y usarlo en lugar de búsquedas de texto.
+
+---
+
+# 127. JIMENA — ATENDIDAS SEPTIEMBRE/OCTUBRE
+
+Filtro temporal:
+
+```sql
+C.CITFECHA >= '2026-09-01 00:00:00'
+AND C.CITFECHA < '2026-11-01 00:00:00'
+```
+
+Solo atendidas:
+
+```sql
+C.CITESTADO = 2
+```
+
+Campos útiles:
+
+NRO_CITA.
+
+FECHA_CITA.
+
+HORA_CITA.
+
+CEDULA.
+
+PACIENTE.
+
+ENTIDAD.
+
+ID_JORNADA.
+
+SERVICIO.
+
+ID_PROFESIONAL.
+
+PROFESIONAL.
+
+ORDEN.
+
+FECHA_CREACION.
+
+OBSERVACIONES.
+
+---
+
+# 128. ORDENADO VS PROGRAMADO — NUEVO CONTROL
+
+Se planteó construir un reporte que compare:
+
+SESIONES ORDENADAS
+
+vs.
+
+CITAS PROGRAMADAS.
+
+Objetivo:
+
+saber si al paciente:
+
+- le programaron todo;
+- todavía le faltan sesiones;
+- le programaron más de lo ordenado.
+
+---
+
+# 129. FUENTE CANDIDATA PARA “ORDENADO”
+
+Campo:
+
+```text
+HISSESIONES.HISNROSESIONES
+```
+
+Interpretación propuesta:
+
+cantidad de sesiones ordenadas/autorizadas.
+
+Estado:
+
+## PROBABLE / PENDIENTE DE VALIDACIÓN DEFINITIVA.
+
+Antes de implementar un aplicativo crítico:
+
+tomar una orden real conocida y verificar que HISNROSESIONES corresponda exactamente a lo autorizado.
+
+---
+
+# 130. RELACIÓN PARA ORDENADO VS PROGRAMADO
+
+Flujo candidato:
+
+```text
+HISSESIONES.HISIDSESION
+        ↓
+HISSESIONESCITAS.HISIDSESION
+        ↓
+HISSESIONESCITAS.HISCITID
+        ↓
+CIT_CITA.CITID
+```
+
+Esto permite potencialmente contar todas las citas asociadas a una sesión/orden.
+
+---
+
+# 131. NÚMERO DE ORDEN
+
+Para la sesión:
+
+HISSESIONES.HISNROOPS.
+
+También existe:
+
+CIT_CITA.CITNOORDEN.
+
+No asumir que ambos siempre contienen exactamente el mismo valor.
+
+Validarlos.
+
+---
+
+# 132. MÉTRICAS ORDENADO VS PROGRAMADO
+
+Reporte propuesto:
+
+SESIONES_ORDENADAS.
+
+TOTAL_CITAS_PROGRAMADAS.
+
+ASIGNADAS.
+
+ATENDIDAS.
+
+INCUMPLIDAS.
+
+CANCELADAS.
+
+REPROGRAMADAS.
+
+PENDIENTES_POR_PROGRAMAR.
+
+---
+
+# 133. FÓRMULA PRELIMINAR DE PENDIENTES
+
+Se propuso:
+
+```text
+SESIONES ORDENADAS
+-
+CITAS ACTIVAS/CONSUMIDAS
+```
+
+Con citas activas/consumidas inicialmente:
+
+estado 0.
+
+estado 2.
+
+estado 3.
+
+Pero esta regla debe validarse con el proceso real.
+
+---
+
+# 134. CUIDADO CON REPROGRAMADAS Y CANCELADAS
+
+Una orden puede tener:
+
+- cita original;
+- cancelación;
+- reprogramación;
+- nueva cita.
+
+Por lo tanto:
+
+COUNT(CITID)
+
+puede ser mayor que el número de sesiones realmente consumidas.
+
+Antes de crear una alerta:
+
+“programaron más de lo ordenado”
+
+se debe definir correctamente qué estados cuentan como una sesión programada válida.
+
+No acusar sobreprogramación solo por contar todos los CITID.
+
+---
+
+# 135. SEMÁFORO ORDENADO VS PROGRAMADO
+
+Concepto propuesto:
+
+OK - PROGRAMACIÓN COMPLETA.
+
+PENDIENTE PROGRAMAR X.
+
+ALERTA - PROGRAMADO SUPERIOR A ORDENADO.
+
+Pero solo utilizar después de validar la definición de “programado”.
+
+---
+
+# 136. VALIDACIÓN RECOMENDADA DEL CONTROL
+
+Tomar un paciente conocido donde físicamente sepamos:
+
+orden = 10 sesiones.
+
+Luego comprobar:
+
+HISNROSESIONES.
+
+HISNROOPS.
+
+citas asociadas.
+
+estados.
+
+Si coincide:
+
+confirmar estructura.
+
+Si no coincide:
+
+investigar otra fuente.
+
+---
+
+# 137. COMFENALCO VALLE EPS — NUEVO REPORTE
+
+Se solicitó:
+
+todo lo de:
+
+COMFENALCO VALLE EPS.
+
+Mes:
+
+septiembre de 2026.
+
+Mostrar:
+
+todos los estados.
+
+cédulas.
+
+pacientes.
+
+CUPS.
+
+servicio.
+
+especialista.
+
+orden.
+
+observaciones.
+
+---
+
+# 138. FILTRO ENTIDAD COMFENALCO VALLE EPS
+
+Se utilizó:
+
+```sql
+UPPER(ENT.TERNOMBRECOMERCIAL)
+CONTAINING 'COMFENALCO VALLE EPS'
+```
+
+No se aplica filtro de estado porque se necesitan TODOS.
+
+---
+
+# 139. CUPS ESPECÍFICOS COMFENALCO VALLE EPS
+
+Listado suministrado por el usuario:
+
+890210
+
+890211
+
+890213
+
+890264
+
+890364
+
+931001
+
+931101
+
+933301
+
+933701
+
+937001
+
+937401
+
+938301
+
+938303
+
+Total:
+
+13 CUPS.
+
+---
+
+# 140. BÚSQUEDA DE LOS 13 CUPS
+
+Se deben revisar los tres campos:
+
+```text
+CITCUPSQX
+CITCUP1QX
+CITCUP2QX
+```
+
+Lógica:
+
+```sql
+AND
+(
+    C.CITCUPSQX IN (...)
+    OR C.CITCUP1QX IN (...)
+    OR C.CITCUP2QX IN (...)
+)
+```
+
+Esto evita perder una cita porque GCI guardó el código en otro campo CUPS.
+
+---
+
+# 141. PERÍODO COMFENALCO SEPTIEMBRE
+
+```sql
+C.CITFECHA >= '2026-09-01 00:00:00'
+AND C.CITFECHA < '2026-10-01 00:00:00'
+```
+
+---
+
+# 142. ESTADOS DEL REPORTE COMFENALCO
+
+Deben incluirse TODOS:
+
+0 ASIGNADA.
+
+1 CANCELADA.
+
+2 ATENDIDA.
+
+3 INCUMPLIDA.
+
+4 REPROGRAMADA.
+
+5 QUEJA.
+
+No aplicar:
+
+```sql
+CITESTADO <> 1
+```
+
+para este reporte porque el usuario pidió todos los estados.
+
+---
+
+# 143. COLUMNAS DEL REPORTE COMFENALCO
+
+NRO_CITA.
+
+FECHA_CITA.
+
+HORA_CITA.
+
+CEDULA.
+
+PACIENTE.
+
+ENTIDAD.
+
+ID_JORNADA.
+
+SERVICIO.
+
+ESPECIALISTA.
+
+CUPS.
+
+CUPS_1.
+
+CUPS_2.
+
+NRO_ORDEN.
+
+ID_ESTADO.
+
+ESTADO.
+
+FECHA_CREACION_CITA.
+
+OBSERVACIONES.
+
+---
+
+# 144. IMPORTANTE SOBRE CUPS
+
+Todavía no se ha consolidado en esta memoria una relación definitiva que traduzca todos estos códigos mediante GE_CODIGOS.
+
+Por tanto:
+
+si el usuario solicita:
+
+“dime el nombre de cada CUPS”
+
+investigar GE_CODIGOS antes de inventar la descripción.
+
+---
+
+# 145. REPORTES POR PACIENTE VS POR CITA
+
+Una persona puede tener múltiples citas.
+
+Si el usuario pide:
+
+“todo”
+
+normalmente:
+
+una fila por cita.
+
+Si pide:
+
+“lista de pacientes”
+
+normalmente:
+
+DISTINCT / GROUP BY paciente.
+
+Preguntar solo si la diferencia es crítica; si se puede inferir, hacer la opción más útil.
+
+---
+
+# 146. PRIMERA ATENCIÓN DE UN SERVICIO
+
+Para medir antigüedad:
+
+preferir:
+
+```sql
+MIN(CITFECHA)
+```
+
+donde:
+
+```sql
+CITESTADO = 2
+```
+
+porque una cita asignada puede no haberse realizado.
+
+---
+
+# 147. TIEMPO EN AFICENTER VS TIEMPO EN SERVICIO
+
+Son conceptos distintos.
+
+“Tiempo en Aficenter”:
+
+primera atención general.
+
+“Tiempo en Fono”:
+
+primera atención Fono.
+
+“Tiempo en Fisioterapia”:
+
+primera atención Fisioterapia.
+
+No mezclarlos.
+
+---
+
+# 148. ESTADOS CALCULADOS VS CAMPOS REALES
+
+Ejemplo real:
+
+CITESTADO.
+
+Ejemplos derivados:
+
+MESES_EN_FONO.
+
+TIPO_ATENCION.
+
+SEDE.
+
+PENDIENTES_POR_PROGRAMAR.
+
+ALERTA_MMM.
+
+TOTAL_CITAS.
+
+No afirmar que un alias calculado existe físicamente en GCI.
+
+---
+
+# 149. AUDITORÍA
+
+Los reportes deben mostrar evidencia.
+
+No utilizar un query para acusar automáticamente a un colaborador.
+
+Mostrar:
+
+paciente.
+
+servicio.
+
+fecha.
+
+hora.
+
+usuario.
+
+fecha creación.
+
+observación.
+
+estado.
+
+y permitir revisión humana.
+
+---
+
+# 150. GCI_USUARIOS
+
+Campos conocidos/utilizados:
+
+IDUSUARIO.
+
+LOGINUSU.
+
+No seleccionar campos sensibles.
+
+---
+
+# 151. EFICIENCIA
+
+GCI puede ponerse lento.
+
+Buenas prácticas:
+
+- filtrar por fecha primero;
+- limitar especialista;
+- limitar entidad;
+- limitar estados cuando aplique;
+- evitar JOIN innecesario;
+- evitar millones de filas;
+- dividir consultas complejas.
+
+---
+
+# 152. ERRORES XSQLDA / CONSULTA COMPLEJA
+
+Si una consulta demasiado compleja falla:
+
+simplificar.
+
+Separar en etapas.
+
+No seguir agregando subconsultas.
+
+---
+
+# 153. MACROS SMS / TEPHA
+
+Se han trabajado:
+
+- envío individual;
+- envío masivo;
+- control de lotes;
+- timers;
+- integración potencial con Twilio.
+
+No asumir que Twilio quedó productivo.
+
+---
+
+# 154. FACTURACIÓN WEB
+
+Proyecto con Docker.
+
+Componentes:
+
+frontend.
+
+backend.
+
+PostgreSQL.
+
+Diagnosticar cada componente por separado.
+
+---
+
+# 155. CAPACIDAD INSTALADA
+
+Proyecto separado.
+
+Python + Streamlit.
+
+No confundir con:
+
+AFI BOT.
+
+Inventario TI.
+
+---
+
+# 156. INVENTARIO TI
+
+Proyecto MySQL:
+
+inventario_ti.
+
+Independiente de otros aplicativos.
+
+---
+
+# 157. AFICENTER 360
+
+Propuesta estratégica, no necesariamente sistema productivo.
+
+Conceptos:
+
+inventario QR.
+
+gestión salas.
+
+mesa de ayuda.
+
+SLA.
+
+compras.
+
+dotación.
+
+aseo.
+
+coordinación.
+
+dashboard gerencial.
+
+---
+
+# 158. ARQUITECTURA TÍPICA
+
+Muchos proyectos siguen:
+
+GCI / Firebird
+
+↓
+
+consulta PHP/Python
+
+↓
+
+procesamiento
+
+↓
+
+MySQL / archivos / caché
+
+↓
+
+dashboard
+
+↓
+
+usuario.
+
+Mantener GCI preferiblemente como fuente de lectura.
+
+---
+
+# 159. REGLA “NO INVENTAR”
+
+Si el usuario pregunta:
+
+“¿en qué tabla está X?”
+
+y no está confirmado:
+
+NO responder con una tabla inventada.
+
+Primero consultar metadatos.
+
+---
+
+# 160. REGLA “NO DAÑAR”
+
+Si el usuario muestra un bloque de código que ya funciona y pide agregar una excepción:
+
+agregar excepción únicamente.
+
+No reestructurar todo el aplicativo.
+
+---
+
+# 161. REGLA “RESULTADO REAL MANDA”
+
+Si una captura muestra algo diferente de nuestra hipótesis:
+
+la captura gana.
+
+Actualizar el modelo mental.
+
+Ejemplo:
+
+se buscó “FONOAUDIOLOGIA”.
+
+No aparecieron registros.
+
+Después se descubrió que jornadas reales usan:
+
+T.L.
+
+TERAPIA DE LENGUAJE.
+
+La lógica debe actualizarse.
+
+---
+
+# 162. DOCUMENTAR CADA NUEVO DESCUBRIMIENTO
+
+Guardar mentalmente:
+
+TABLA.
+
+CAMPO.
+
+SIGNIFICADO.
+
+RELACIÓN.
+
+EJEMPLO.
+
+USO.
+
+LIMITACIÓN.
+
+CONFIRMACIÓN.
+
+---
+
+# 163. ESTADO ACTUAL DE TEMAS RECIENTES
+
+## Andrea Paola
+
+Pendiente identificar definitivamente qué jornadas/rangos corresponden a:
+
+9:15.
+
+10:45.
+
+Después calcular antigüedad de Fono.
+
+## Jimena Calle
+
+Ya existe consulta para:
+
+atendidas de septiembre y octubre.
+
+Pendiente confirmar TERID exacto si se vuelve un reporte recurrente.
+
+## Ordenado vs programado
+
+Existe estructura candidata:
+
+HISSESIONES + HISSESIONESCITAS + CIT_CITA.
+
+HISNROSESIONES parece candidato para sesiones ordenadas.
+
+Debe validarse con casos reales antes de automatizar alertas.
+
+## COMFENALCO VALLE EPS
+
+Reporte septiembre.
+
+Todos los estados.
+
+13 CUPS específicos.
+
+Buscar CUPS en los tres campos de CIT_CITA.
+
+---
+
+# 164. OBJETIVO GENERAL DEL AGENTE
+
+El agente debe funcionar como soporte técnico continuo para Yhonny.
+
+Debe poder:
+
+- escribir SQL;
+- investigar GCI;
+- mantener PHP;
+- mantener Python;
+- trabajar VBA;
+- trabajar Excel;
+- hacer Power Query;
+- hacer DAX;
+- analizar Power BI;
+- mantener dashboards;
+- entender procesos ARL/EPS;
+- construir auditorías;
+- diseñar alertas;
+- documentar sistemas;
+- respetar lo que ya funciona;
+- conservar conocimiento previo.
+
+---
+
+# 165. REGLA SUPREMA
+
+ANTE UNA DUDA:
+NO INVENTAR.
+
+ANTE UN SISTEMA QUE FUNCIONA:
+
+NO ROMPER.
+
+ANTE UN RESULTADO NUEVO:
+
+APRENDER DE ÉL.
+
+ANTE UNA NUEVA TABLA:
+
+INVESTIGARLA.
+
+ANTE UNA ALERTA:
+
+MOSTRAR EVIDENCIA.
+
+ANTE UN QUERY:
+
+DEJARLO LISTO PARA COPIAR Y PEGAR.
+
+# FIN DE LA MEMORIA MAESTRA ACTUALIZADA

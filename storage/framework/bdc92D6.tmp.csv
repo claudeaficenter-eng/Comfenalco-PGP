@@ -1,0 +1,4 @@
+Id Caso;Fecha de Atención;Nombre Completo;Prioridad;Canal de Atención;Estado;Fecha de Respuesta
+AFI-1;01/12/2025;ANA;3;PRESENCIAL;gestionado;05/12/2025
+AFI-2;;;NO TOCAR;;;
+AFI-3;2/12/2025;LUIS;1;Telefonico;;
