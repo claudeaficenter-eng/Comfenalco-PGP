@@ -10,12 +10,12 @@ class IndicadoresTest extends TestCase
     /** Agosto 2026, CUPS 931001 (números reales verificados contra GCI). */
     private function agosto(): array
     {
-        return ['total' => 7357, 'canceladas' => 3844, 'sinCanc' => 3513, 'atendidas' => 2633, 'incumplidas' => 8, 'pacientes' => 1200];
+        return ['total' => 7357, 'canceladas' => 3844, 'sinCanc' => 3513, 'atendidas' => 2633, 'incumplidas' => 8, 'pacientes' => 1200, 'ejecutadas' => 2633];
     }
 
     private function vacio(): array
     {
-        return ['total' => 0, 'canceladas' => 0, 'sinCanc' => 0, 'atendidas' => 0, 'incumplidas' => 0, 'pacientes' => 0];
+        return ['total' => 0, 'canceladas' => 0, 'sinCanc' => 0, 'atendidas' => 0, 'incumplidas' => 0, 'pacientes' => 0, 'ejecutadas' => 0];
     }
 
     private function cap(int $ap = 0, int $bl = 0, int $oc = 0): array
@@ -29,7 +29,7 @@ class IndicadoresTest extends TestCase
         $i = Indicadores::resumen(7062, null, $this->agosto(), $this->vacio(), [], $this->cap(), $habiles, '2026-12-03');
 
         $this->assertSame(3549, $i['disponibles']);                       // 7.062 − 3.513 − 0
-        $this->assertEqualsWithDelta(49.745, $i['ejec'], 0.001);          // 3.513 ÷ 7.062
+        $this->assertEqualsWithDelta(37.284, $i['ejec'], 0.001);          // 2.633 atendidas ÷ 7.062
         $this->assertEqualsWithDelta(52.250, $i['canc'], 0.001);          // 3.844 ÷ 7.357
         $this->assertEqualsWithDelta(0.3029, $i['inas'], 0.0001);         // 8 ÷ (2.633 + 8)
         $this->assertEqualsWithDelta(2.9275, $i['ses'], 0.0001);          // 3.513 ÷ 1.200

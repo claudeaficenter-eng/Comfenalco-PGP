@@ -43,15 +43,15 @@ class PaginasTest extends TestCase
             ->assertOk()
             ->assertSee('<option value="global" selected>Global · Todos los CUPS', false)
             ->assertSee('12.687')
-            ->assertSee('27,7%')
+            ->assertSee('20,9%')                 // (2.633 + 11 + 4 unidades) ÷ 12.687
             ->assertSee('3.513 válidas')
             ->assertSee('pacientes distintos (1.200)')
             ->assertSee('algún CUPS de la nota técnica')
-            ->assertSee('Pendiente');
+            ->assertSee('Costo ejecutado');
 
         $ids = '408,810,3,816,594,813,821,815,632,814,818,819,824,820,812,825';
-        $consultasCups = array_filter($gci->consultas, fn ($sql) => str_contains($sql, 'C.CITCUPSQX IN'));
-        $this->assertCount(6, $consultasCups);
+        $consultasCups = array_filter($gci->consultas, fn ($sql) => str_contains($sql, 'C.CITCUPSQX IN') && ! str_contains($sql, 'HISSESIONESCUPS'));
+        $this->assertCount(8, $consultasCups);
         foreach ($consultasCups as $sql) {
             $this->assertStringContainsString("C.CITCUPSQX IN ($ids)", $sql);
         }
@@ -131,17 +131,18 @@ class PaginasTest extends TestCase
         $this->assertSame(7062, $f->cupo);
     }
 
-    public function test_emg_y_nc_muestran_unidades_conjuntas(): void
+    public function test_ejecucion_cuenta_atendidas_y_emg_nc_en_unidades_con_su_costo(): void
     {
         $this->usarGci(FakeGci::agosto2026());
 
         $this->get('/?mes=2026-08&cups=930860')
             ->assertOk()
-            ->assertSee('Electrodiagnóstico en unidades (EMG + NC)')
-            ->assertSee('Unidades atendidas</p><p class="text-3xl font-bold tabular-nums text-slate-900">12</p>', false)  // 8 + 4: la sesión 10 una vez
-            ->assertSee('375')                                                                                           // cupo 250 + 125
-            ->assertSee('Además, 2 unidades');
+            ->assertSee('$ 668.745')            // 11 unidades × 60.795
+            ->assertSee('4,4%')                 // 11 ÷ 250
+            ->assertSee('$ 15.198.750 esperado') // 250 × 60.795
+            ->assertDontSee('Reserva prioritarios');
 
-        $this->get('/?mes=2026-08&cups=931001')->assertOk()->assertDontSee('Electrodiagnóstico en unidades');
+        $this->get('/?mes=2026-08&cups=891509')->assertOk()->assertSee('$ 179.904'); // 4 × 44.976
+        $this->get('/?mes=2026-08&cups=931001')->assertOk()->assertSee('$ 39.318.589'); // 2.633 × 14.933
     }
 }

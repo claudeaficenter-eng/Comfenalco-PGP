@@ -71,10 +71,11 @@ class FakeGci extends GciConnection
                 ['J' => 78, 'E' => 5, 'F' => '2026-08-03 00:00:00', 'H' => '08:40'],
             ],
             // conexión
-            // unidadesElectro: la sesión 10 la comparten dos citas y debe contar una vez
-            'HISNROSESIONES' => [
-                ['S' => 10, 'EST' => '2', 'U' => 8], ['S' => 10, 'EST' => '2', 'U' => 8],
-                ['S' => 11, 'EST' => '2', 'U' => 4], ['S' => 12, 'EST' => '0', 'U' => 2],
+            // ejecutadasPorCups: atendidas por código; EMG (818) y NC (819) se reemplazan por unidades
+            'SELECT C.CITCUPSQX AS CODID' => [['CODID' => 408, 'N' => 2633], ['CODID' => 818, 'N' => 2]],
+            'HISSESIONESCUPS' => [
+                ['S' => 10, 'R' => 1, 'CUPS' => '930860', 'CANT' => 8], ['S' => 10, 'R' => 2, 'CUPS' => '891509', 'CANT' => 4],
+                ['S' => 11, 'R' => 1, 'CUPS' => '930860', 'CANT' => 3],
             ],
             'RDB$DATABASE' => [['AHORA' => '2026-12-03 10:00:00']],
             'MON$DATABASE' => [['DIALECTO' => 1]],

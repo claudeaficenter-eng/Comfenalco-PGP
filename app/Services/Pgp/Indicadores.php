@@ -8,7 +8,7 @@ namespace App\Services\Pgp;
  *
  *  - Válidas (sinCanc)  = total − canceladas → es lo que cuenta contra el cupo
  *  - Disponibles        = cupo − válidas − prioritarios
- *  - % ejecución        = válidas ÷ cupo
+ *  - % ejecución        = ejecutadas (atendidas; EMG y NC en unidades) ÷ cupo
  *  - Inasistencia       = incumplidas ÷ (atendidas + incumplidas)
  *  - Cancelación        = canceladas ÷ total
  *  - Sesiones/paciente  = válidas ÷ pacientes distintos
@@ -36,8 +36,8 @@ class Indicadores
         $cupoDiario = $nHab ? $cupo / $nHab : 0;
 
         // KPIs
-        $ejec    = pct($act['sinCanc'], $cupo);
-        $ejecAnt = pct($ant['sinCanc'], $cupo);
+        $ejec    = pct($act['ejecutadas'], $cupo);
+        $ejecAnt = $ant['total'] ? pct($ant['ejecutadas'], $cupo) : null;
         $inas    = pct($act['incumplidas'], $act['atendidas'] + $act['incumplidas']);
         $inasAnt = pct($ant['incumplidas'], $ant['atendidas'] + $ant['incumplidas']);
         $canc    = pct($act['canceladas'], $act['total']);

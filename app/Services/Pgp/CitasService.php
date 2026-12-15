@@ -68,28 +68,52 @@ class CitasService
     }
 
     /**
-     * Unidades de electrodiagnóstico (EMG + neuroconducción) por estado de la cita: [estado => unidades].
-     * En el RIPS cada extremidad o nervio es una fila; en GCI ese total es HISSESIONES.HISNROSESIONES del estudio
-     * (validado contra RIPS de octubre y facturación de noviembre 2026). Se suma una vez por sesión: varias citas la comparten.
+     * Ejecutado del mes por CUPS: [cups => cantidad]. Ejecutado = cita atendida (CITESTADO = 2).
+     * EMG (930860) y neuroconducción (891509) se facturan por extremidad/nervio: su cantidad es
+     * HISSESIONESCUPS.HISCANTIDAD de la sesión, por código (validado contra RIPS de oct. y facturación de nov. y dic. 2026).
+     *
+     * @param  string[]  $cupsLista
      */
-    public function unidadesElectro(array $codids, string $mes): array
+    public function ejecutadasPorCups(array $cupsLista, string $mes): array
     {
-        $r   = $this->calendario->rangoMes($mes);
-        $ids = implode(',', array_map('intval', $codids));
-        $ent = str_replace("'", "''", $this->entidad);
-        $porSesion = [];
-        foreach ($this->gci->select("SELECT DISTINCT SC.HISIDSESION AS S, C.CITESTADO AS EST, H.HISNROSESIONES AS U
-            FROM CIT_CITA C
-            INNER JOIN GE_TERCEROS ENT ON ENT.TERID = C.CITENTIDAD
-            INNER JOIN HISSESIONESCITAS SC ON SC.HISCITID = C.CITID
-            INNER JOIN HISSESIONES H ON H.HISIDSESION = SC.HISIDSESION
-            WHERE C.CITFECHA >= '{$r['iniSql']}' AND C.CITFECHA < '{$r['finSql']}'
-              AND ENT.TERNOMBRECOMERCIAL CONTAINING '$ent'
-              AND C.CITCUPSQX IN ($ids) AND C.CITESTADO IN (0, 2)") as $f) {
-            $porSesion[(int) trim((string) $f['EST'])][$f['S']] = (int) $f['U'];
+        $porCodid = [];
+        foreach ($cupsLista as $cups) {
+            foreach (config("pgp.cups.$cups.codids") as $id) {
+                $porCodid[$id] = (string) $cups;
+            }
+        }
+        $out = array_fill_keys(array_map('strval', $cupsLista), 0);
+        $from = $this->fromCitasPgp(array_keys($porCodid), $mes);
+        foreach ($this->gci->select("SELECT C.CITCUPSQX AS CODID, COUNT(*) AS N $from AND C.CITESTADO = 2 GROUP BY C.CITCUPSQX") as $f) {
+            if (isset($porCodid[(int) $f['CODID']])) {
+                $out[$porCodid[(int) $f['CODID']]] += (int) $f['N'];
+            }
         }
 
-        return [0 => array_sum($porSesion[0] ?? []), 2 => array_sum($porSesion[2] ?? [])];
+        $electro = array_values(array_intersect(['930860', '891509'], array_keys($out)));
+        if ($electro) {
+            $r   = $this->calendario->rangoMes($mes);
+            $ids = implode(',', array_map('intval', array_merge(config('pgp.cups.930860.codids'), config('pgp.cups.891509.codids'))));
+            $ent = str_replace("'", "''", $this->entidad);
+            $unidades = [];
+            // DISTINCT por (sesión, registro): varias citas comparten la misma sesión.
+            foreach ($this->gci->select("SELECT DISTINCT HC.HISIDSESION AS S, HC.HISREGISTRO AS R, TRIM(K.CODCUPS) AS CUPS, HC.HISCANTIDAD AS CANT
+                FROM CIT_CITA C
+                INNER JOIN GE_TERCEROS ENT ON ENT.TERID = C.CITENTIDAD
+                INNER JOIN HISSESIONESCITAS SC ON SC.HISCITID = C.CITID
+                INNER JOIN HISSESIONESCUPS HC ON HC.HISIDSESION = SC.HISIDSESION
+                INNER JOIN GE_CODIGOS K ON K.CODID = HC.HISCODIGO
+                WHERE C.CITFECHA >= '{$r['iniSql']}' AND C.CITFECHA < '{$r['finSql']}'
+                  AND ENT.TERNOMBRECOMERCIAL CONTAINING '$ent'
+                  AND C.CITCUPSQX IN ($ids) AND C.CITESTADO = 2") as $f) {
+                $unidades[$f['CUPS']] = ($unidades[$f['CUPS']] ?? 0) + (int) $f['CANT'];
+            }
+            foreach ($electro as $cups) {
+                $out[$cups] = $unidades[$cups] ?? 0;
+            }
+        }
+
+        return $out;
     }
 
     /** Citas por día y estado: ['2027-02-01' => [estado => n]]. */

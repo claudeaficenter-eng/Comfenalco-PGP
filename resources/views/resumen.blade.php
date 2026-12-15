@@ -27,30 +27,12 @@
   $tarjeta = 'rounded-2xl border border-slate-200 bg-white p-5 md:p-6';
   $tonoAzul = 'bg-blue-50 text-blue-700';
   $sec = [
-      ['% ejecución del PGP', p1($ind['ejec'] ?? 0), $ind['difEjec'], true, ' pts', 'chart-pie', 'Agendadas sin canceladas ÷ cupo', $tonoAzul],
+      ['% ejecución del PGP', p1($ind['ejec'] ?? 0), $ind['difEjec'], true, ' pts', 'chart-pie', 'Ejecutadas (atendidas) ÷ cupo · EMG y NC en unidades', $tonoAzul],
       ['Inasistencia', $ind['inas'] === null ? '—' : p1($ind['inas']), $ind['difInas'], false, ' pts', 'user-x', 'Incumplidas ÷ (atendidas + incumplidas)', 'bg-error-container text-on-error-container'],
       ['Cancelación', $ind['canc'] === null ? '—' : p1($ind['canc']), $ind['difCanc'], false, ' pts', 'calendar-x', 'Canceladas ÷ total de citas', 'bg-warning-container text-on-warning-container'],
       ['Sesiones por paciente', $ind['ses'] === null ? '—' : number_format($ind['ses'], 1, ',', '.'), $ind['difSes'], true, '', 'repeat', 'Agendadas ÷ pacientes distintos (' . n0($act['pacientes']) . ')', $tonoAzul],
   ];
 @endphp
-
-@if ($electro)
-<section aria-label="Electrodiagnóstico en unidades" class="{{ $tarjeta }} border-blue-200">
-  <div class="flex flex-wrap items-start justify-between gap-3">
-    <div>
-      <h2 class="font-semibold text-slate-900">Electrodiagnóstico en unidades (EMG + NC)</h2>
-      <p class="mt-1 max-w-3xl text-sm text-slate-600">Así se factura: una unidad es una extremidad (EMG 930860) o un nervio (NC 891509), una fila del RIPS. Las tarjetas de abajo cuentan citas.</p>
-    </div>
-    <x-icono-chip n="gauge" :tono="$tonoAzul" />
-  </div>
-  <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-    <div><p class="text-sm text-slate-600">Unidades atendidas</p><p class="text-3xl font-bold tabular-nums text-slate-900">{{ n0($electro['atendidas']) }}</p></div>
-    <div><p class="text-sm text-slate-600">Cupo conjunto EMG + NC</p><p class="text-3xl font-bold tabular-nums text-slate-900">{{ n0($electro['cupo']) }}</p></div>
-    <div><p class="text-sm text-slate-600">Ejecución en unidades</p><p class="text-3xl font-bold tabular-nums text-slate-900">{{ p1(pct($electro['atendidas'], $electro['cupo']) ?? 0) }}</p></div>
-  </div>
-  <p class="mt-3 text-xs text-slate-600">Además, {{ n0($electro['programadas']) }} unidades en citas asignadas aún sin atender. Fuente: sesiones ordenadas de GCI (HISSESIONES.HISNROSESIONES), validado contra el RIPS de octubre y la facturación de noviembre de 2026. GCI no separa cuántas son de EMG y cuántas de NC.</p>
-</section>
-@endif
 
 <!-- Fila 1: KPIs principales -->
 <section aria-label="Indicadores principales del cupo PGP" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-5">
@@ -93,19 +75,15 @@
 
   <article class="{{ $tarjeta }} flex min-w-0 flex-col justify-between gap-4">
     <div class="flex items-center justify-between gap-2">
-      <span class="font-body text-body-sm text-on-surface-variant">Reserva prioritarios</span>
-      <x-icono-chip n="shield-check" :tono="$tonoAzul" />
+      <span class="font-body text-body-sm text-on-surface-variant inline-flex items-center gap-1.5">Costo ejecutado
+        <span class="text-outline" title="Cantidad ejecutada (atendidas; EMG y NC en unidades) × valor unitario de la nota técnica"><x-icono n="info" c="w-4 h-4" /></span></span>
+      <x-icono-chip n="target" :tono="$tonoAzul" />
     </div>
-    @if ($prio === null)
-      <div class="font-headline text-3xl font-bold tracking-tight text-slate-400 tabular-nums">—</div>
-      <div class="flex items-center gap-2">
-        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Pendiente</span>
-        <span class="font-body text-body-sm text-on-surface-variant">proyección de TRANQUI</span>
-      </div>
-    @else
-      <div class="font-headline text-3xl font-bold tracking-tight text-slate-900 tabular-nums">{{ n0($prio) }}</div>
-      <div class="font-body text-body-sm text-on-surface-variant">{{ p1(pct($prio, $ind['cupo'])) }} del cupo</div>
-    @endif
+    <div class="font-headline text-3xl font-bold tracking-tight text-slate-900 tabular-nums">$ {{ n0($costo['ejecutado']) }}</div>
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label text-label-md tabular-nums">{{ p1(pct($costo['ejecutado'], $costo['esperado']) ?? 0) }}</span>
+      <span class="font-body text-body-sm text-on-surface-variant">de $ {{ n0($costo['esperado']) }} esperado</span>
+    </div>
   </article>
 
   <article class="{{ $tarjeta }} flex min-w-0 flex-col justify-between gap-4">

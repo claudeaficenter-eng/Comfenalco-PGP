@@ -62,7 +62,7 @@ Para consultas a GCI, lee también `MEMORIA-GCI.txt` (raíz del proyecto) y resp
 - `CitasService` (filtran citas Comfenalco por rango de `CITFECHA`, `CITCUPSQX IN (codids)` y entidad `TERNOMBRECOMERCIAL CONTAINING 'COMFENALCO VALLE EPS'`):
   - `resumenMes`: conteo por `CITESTADO` y pacientes distintos.
   - `citasPorDia`, `citasPorJornada`.
-  - `unidadesElectro`: unidades de EMG + NC (sección 3).
+  - `ejecutadasPorCups`: atendidas por CUPS; EMG y NC en unidades de HISSESIONESCUPS (sección 3).
 - `CapacidadService`: espacios abiertos (`CIT_HORARIOS` + `CIT_HORARIOSDET`), bloqueos (`CIT_BLOQUEOHORA`) y citas no canceladas. Son 3 consultas simples que se cruzan en PHP: con subconsultas tardaba unos 35 s.
 - `AgendasService`: lo mismo por jornada, especialista y sede.
 
@@ -91,7 +91,7 @@ Estados de `CIT_CITA.CITESTADO` (confirmado): 0 asignada, 1 cancelada, 2 atendid
 4. El dashboard cuenta **citas, no pacientes**. Por ejemplo, en noviembre: 222 citas EMG y 101 de NC, incluidas canceladas.
 
 ### Sin fuente en GCI
-- **Cómo se reparten las unidades entre EMG y NC.** Un estudio de 8 unidades puede ser 4+4 o 2+6. Quizás esté en la historia clínica (`HISHISTORIARESPUESTAS`); no se ha revisado.
+- **RESUELTO (15-dic-2026): el reparto EMG/NC está en `HISSESIONESCUPS`** (HISIDSESION, HISREGISTRO, HISCODIGO → GE_CODIGOS.CODID, HISCANTIDAD). Sumar HISCANTIDAD por `TRIM(CODCUPS)` con DISTINCT (sesión, registro) sobre citas atendidas 818/819. Diciembre: 930860 = 152, 891509 = 242, igual que el aplicativo externo. Implementado en `CitasService::ejecutadasPorCups`; el Resumen mide ejecutadas (atendidas) y costo (× valor de `config/pgp.php`).
 
 ### Hipótesis fuerte sobre el dashboard externo
 Sus «cantidades ejecutadas» **no se pueden reproducir desde las citas de GCI**. Se probaron por estado (2, 0+2, ≠1), por `CITCUPSQX` y por CUPS del ítem de sesión, y ninguna forma cuadra para todos los CUPS. Las razones probables:
